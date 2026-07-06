@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Apology Game</title>
+<style>
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    color: #fff;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    /* PUT YOUR BACKGROUND PHOTO IN THE SAME FOLDER AND NAME IT background.jpg */
+    background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.65)), url('background.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+
+  .screen {
+    min-height: 100vh;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .screen.visible {
+    display: flex;
+  }
+
+  h1.title {
+    font-size: 2.2em;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+  }
+
+  p.instructions {
+    max-width: 500px;
+    font-size: 1.05em;
+    line-height: 1.6em;
+    margin-bottom: 40px;
+    opacity: 0.95;
+  }
+
+  /* the arena where the DECLINED / NO button runs away in */
+  .button-arena {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    height: 220px;
+    margin: 0 auto;
+  }
+
+  .btn {
+    padding: 16px 30px;
+    font-size: 1em;
+    font-weight: bold;
+    letter-spacing: 1px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    transition: transform 0.15s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  .btn-accept {
+    background: #4CAF50;
+    color: white;
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .btn-decline {
+    background: #e53935;
+    color: white;
+    position: absolute;
+    top: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    transition: top 0.2s ease, left 0.2s ease;
+  }
+
+  /* ===== LEVEL 2: LETTER ===== */
+
+  #level2 {
+    justify-content: flex-start;
+    padding-top: 60px;
+  }
+
+  .letter-box {
+    max-width: 600px;
+    background: rgba(0,0,0,0.35);
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 40px;
+  }
+
+  .letter-box p {
+    font-size: 1.05em;
+    line-height: 1.8em;
+    text-align: left;
+    white-space: pre-line;
+  }
+
+  /* ===== LEVEL 3: FINAL ===== */
+
+  #level3 h1.title {
+    font-size: 2.5em;
+  }
+
+  .btn-continue {
+    background: #fff;
+    color: #222;
+    margin-top: 30px;
+    padding: 14px 34px;
+    border: none;
+    border-radius: 50px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+
+  /* ===== LEVEL 4: MEMORIES ===== */
+
+  #level4 {
+    /* PUT A SECOND PHOTO IN THE SAME FOLDER AND NAME IT background2.jpg */
+    background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.6)), url('background2.jpg');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bubble-field {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 680px;
+    margin-top: 10px;
+  }
+
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.45);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px;
+    cursor: pointer;
+    font-size: 0.85em;
+    font-weight: bold;
+    color: #fff;
+    line-height: 1.25em;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    transition: transform 0.15s ease;
+    animation-name: floatBubble;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+
+  .bubble:active {
+    transform: scale(0.94);
+  }
+
+  @keyframes floatBubble {
+    0%   { transform: translateY(0px); }
+    50%  { transform: translateY(-18px); }
+    100% { transform: translateY(0px); }
+  }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.88);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal-overlay img {
+    max-width: 100%;
+    max-height: 78vh;
+    border-radius: 14px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    font-size: 2.2em;
+    color: #fff;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .ending-bubble {
+    background: rgba(255, 105, 135, 0.35);
+    border-color: rgba(255, 255, 255, 0.7);
+  }
+
+  /* ===== LEVEL 5: THE END ===== */
+
+  #level5 {
+    /* PUT A FLOWERS PHOTO IN THE SAME FOLDER AND NAME IT flowers.jpg */
+    background-image: linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.35)), url('flowers.jpg');
+    background-size: cover;
+    background-position: center;
+  }
+
+  .final-love {
+    font-size: 2.6em;
+    line-height: 1.4em;
+    text-shadow: 0 3px 18px rgba(0,0,0,0.7);
+    max-width: 90%;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============ LEVEL 1: APOLOGY GAME ============ -->
+  <div class="screen visible" id="level1">
+    <h1 class="title">APOLOGY GAME</h1>
+    <p class="instructions" id="game-instructions">
+      Hey Shail.. I know things are not going good for you lately. And i just did what i was exactly not supposed to be doing, I know giving you false hopes with those short paragraphs would be waste of your emotions, so i just came out with this decision. And I really hope this makes you smile, changes your mind a bit and makes you happy. If at the end of this you smile then it would be worth it. I'm sorry dear.
+    </p>
+
+    <div class="button-arena" id="arena1">
+      <button class="btn btn-accept" id="acceptBtn">APOLOGY: ACCEPTED</button>
+      <button class="btn btn-decline" id="declineBtn">DECLINED</button>
+    </div>
+  </div>
+
+  <!-- ============ LEVEL 2: APOLOGY LETTER ============ -->
+  <div class="screen" id="level2">
+    <h1 class="title">APOLOGY LETTER</h1>
+    <div class="letter-box">
+      <p id="apology-letter">Didn't thought of what you might be going through, didn't thought what it would have been for you to experience such pressure knowing that neither i would understand you, didn't. And now when i'm thinking of it, that too when you pointed it out, feels shamefully disappointing and regretting. I dont want to simply waste your emotions and hopes by giving you small paragraphs to normalise the environment of our chats, i don't even know what you are going through. You have lots of responsibilities and pressure yet you find yourself alone in the boat of survival when the upcoming storm of responsibilities and disappointments is hitting you, not even me, your boyfriend is there, standing by your side holding your hands, calming you down and trying to fix the situations, fix that sinking boat of survival and emotions. It feels regretting. I apologise for not being able to understand you, for being selfish, for blaming you for every fight, every argument, blaming the situations. I am sorry Shailja. Mujhe maaf krdo.
+
+I dont know how are you so strong, facing everything and determined to fix every issue on your own, fighting with those thoughts every night without me, without anyone else by your side. I am sorry Shailja. Bura hai tumhara bf, bohot bura hai jo tumhein hi na smjh paya, 2 saal sath reheke bhi. I am sorry.
+
+I wanna know every pain that you are going through, every tough decision, every flaw. I wanna be a part of it, i wanna get back on track and try to understand your problems as if they are mine. I am the worse, i will never counter question you again, i will never argue back with you, i will never blame the situations or you, i will not give you a chance for that to happen again, i will never. I am sorry Shailja, I am really very sorry for being so selfish. Ho sake toh maaf krdo meri Shail. Please?</p>
+    </div>
+
+    <h1 class="title" style="font-size:1.8em; margin-top:20px;">DO YOU LOVE ME?</h1>
+    <div class="button-arena" id="arena2">
+      <button class="btn btn-accept" id="yesBtn">YES</button>
+      <button class="btn btn-decline" id="noBtn">NO</button>
+    </div>
+  </div>
+
+  <!-- ============ LEVEL 3: FINAL (placeholder, tell me what to add here next) ============ -->
+  <div class="screen" id="level3">
+    <h1 class="title">❤️</h1>
+    <p class="instructions">More to come here — tell me what you want on this final screen.</p>
+    <button class="btn-continue" id="continueBtn">Continue</button>
+  </div>
+
+  <!-- ============ LEVEL 4: MEMORIES ============ -->
+  <div class="screen" id="level4">
+    <h1 class="title">Do You Remember These?</h1>
+    <p class="instructions">Tap a bubble.</p>
+
+    <div class="bubble-field" id="bubbleField">
+      <button class="bubble memory-bubble" style="width:150px; height:150px; top:0%; left:8%; animation-duration:6s;" data-img="memory1.jpg">remember the arabbiata?</button>
+      <button class="bubble memory-bubble" style="width:120px; height:120px; top:5%; left:58%; animation-duration:7s; animation-delay:1s;" data-img="memory2.jpg">Dalhousie?</button>
+      <button class="bubble memory-bubble" style="width:160px; height:160px; top:20%; left:0%; animation-duration:5s; animation-delay:0.5s;" data-img="memory3.jpg">Farewell ki wo pink saree?</button>
+      <button class="bubble memory-bubble" style="width:130px; height:130px; top:22%; left:55%; animation-duration:8s; animation-delay:2s;" data-img="memory4.jpg">Wo video call?</button>
+      <button class="bubble memory-bubble" style="width:120px; height:120px; top:42%; left:20%; animation-duration:6.5s; animation-delay:1.5s;" data-img="memory5.jpg">east azadnagar?</button>
+      <button class="bubble memory-bubble" style="width:110px; height:110px; top:45%; left:55%; animation-duration:7.5s; animation-delay:0.8s;" data-img="memory6.jpg">School ke samne wala park?</button>
+      <button class="bubble memory-bubble" style="width:125px; height:125px; top:62%; left:5%; animation-duration:6.8s; animation-delay:1.2s;" data-img="memory7.jpg">Scribble day?</button>
+      <button class="bubble ending-bubble" id="endingBubble" style="width:160px; height:160px; top:80%; left:30%; animation-duration:9s; animation-delay:0.3s;">Here comes the ending!</button>
+    </div>
+  </div>
+
+  <!-- ============ LEVEL 5: THE END ============ -->
+  <div class="screen" id="level5">
+    <h1 class="title final-love">I LOVE YOU SHAILJA</h1>
+  </div>
+
+  <!-- ============ IMAGE MODAL (for the memory bubbles) ============ -->
+  <div class="modal-overlay" id="imageModal">
+    <span class="modal-close" id="modalClose">&times;</span>
+    <img id="modalImage" src="" alt="memory">
+  </div>
+
+<script>
+  // Moves an element to a random spot inside its arena, so it's near-impossible to tap.
+  function evade(btn, arena) {
+    const arenaRect = arena.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+
+    const maxX = Math.max(arenaRect.width - btnRect.width, 0);
+    const maxY = Math.max(arenaRect.height - btnRect.height, 0);
+
+    const newX = Math.random() * maxX;
+    const newY = Math.random() * maxY;
+
+    btn.style.left = newX + 'px';
+    btn.style.top = newY + 'px';
+    btn.style.transform = 'none';
+  }
+
+  function makeEvasive(btnId, arenaId) {
+    const btn = document.getElementById(btnId);
+    const arena = document.getElementById(arenaId);
+
+    const run = (e) => {
+      e.preventDefault();
+      evade(btn, arena);
+    };
+
+    btn.addEventListener('touchstart', run, { passive: false });
+    btn.addEventListener('mouseenter', run);
+    btn.addEventListener('click', run);
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('visible'));
+    const target = document.getElementById(id);
+    target.classList.add('visible');
+    target.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Level 1 buttons
+  makeEvasive('declineBtn', 'arena1');
+  document.getElementById('acceptBtn').addEventListener('click', () => showScreen('level2'));
+
+  // Level 2 buttons
+  makeEvasive('noBtn', 'arena2');
+  document.getElementById('yesBtn').addEventListener('click', () => showScreen('level3'));
+
+  // Level 3 -> Level 4
+  document.getElementById('continueBtn').addEventListener('click', () => showScreen('level4'));
+
+  // Level 4: memory bubbles open the image modal
+  const modal = document.getElementById('imageModal');
+  const modalImage = document.getElementById('modalImage');
+
+  document.querySelectorAll('.memory-bubble').forEach(bubble => {
+    bubble.addEventListener('click', () => {
+      modalImage.src = bubble.getAttribute('data-img');
+      modal.classList.add('active');
+    });
+  });
+
+  function closeModal() {
+    modal.classList.remove('active');
+    modalImage.src = '';
+  }
+
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  // Level 4 -> Level 5 (the ending bubble)
+  document.getElementById('endingBubble').addEventListener('click', () => showScreen('level5'));
+</script>
+
+</body>
+</html>
